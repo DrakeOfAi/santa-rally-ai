@@ -1,0 +1,16 @@
+work/
+outputs/
+library-read-*/
+generated_images/
+.cache/
+.venv/
+*.pyc
+__pycache__/
+.DS_Store
+.env*
+*.pem
+*.key
+site-local/
+private/
+*.zip
+*.bundle

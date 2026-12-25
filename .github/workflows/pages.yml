@@ -1,0 +1,64 @@
+name: Check and deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      refresh:
+        type: boolean
+        default: false
+        description: Refresh data and refit models
+  schedule:
+    - cron: '41 6 23-31 12 *'
+    - cron: '41 6 1-10 1 *'
+
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Update the event sample and fit
+        if: github.event_name == 'schedule' || inputs.refresh == true
+        run: |
+          python -m rally.collect
+          python -m rally.build --year "$(cat .cache/year)"
+      - run: python -m unittest discover -s tests -v
+      - run: node tests/ui.mjs
+      - run: python tests/browser_check.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
