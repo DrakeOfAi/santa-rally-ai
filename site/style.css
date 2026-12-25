@@ -139,8 +139,8 @@ nav{grid-row:2;grid-column:span 2;justify-content:space-between;gap:10px}
 nav button{font-size:13px;padding:13px 0 12px}
 #controls{justify-content:flex-end;gap:7px}.author{font-size:11px}
 #intro{height:253px}#intro p{font-size:13px;max-width:61%}
-h1{font-size:clamp(38px,9.9vw,60px);margin:10px 0}
-#hero:before{background-size:auto 100%;background-position:60% center}
+h1{font-size:clamp(32px,9.15vw,60px);margin:10px 0}
+#hero:before{background-size:auto 100%;background-position:56% center}
 #hero:after{background:linear-gradient(0deg,var(--bg),transparent 26%),linear-gradient(90deg,#020c19ca,transparent 80%)}
 .live{font-size:11px;gap:6px;flex-wrap:wrap;max-width:70%}.live span{padding:0;margin:0;border:none}
 .eyebrow{font-size:10px;letter-spacing:1.6px}.eyebrow:before{width:19px}
@@ -148,7 +148,7 @@ h1{font-size:clamp(38px,9.9vw,60px);margin:10px 0}
 main{padding-top:13px}.rowtop{gap:10px;margin-bottom:13px}
 h2{font-size:20px}h3{font-size:16px}.ticker b{font-size:19px}.ticker{gap:9px}
 .symbol{width:38px;height:36px;font-size:11px}.ticker small,.quote small,.hint{font-size:11px}
-.price,.quote strong{font-size:15px}.quote a{font-size:11px}
+.assethead .quote{align-items:flex-start}.price,.quote strong{font-size:15px}.quote a,.quote .textbtn{font-size:12px}.quote .flex{gap:8px}
 .assethead,.panel:not(.asset){padding:16px}.assethead{gap:8px}
 .assetgraph,.cardfoot{padding-inline:16px}.cardfoot{font-size:12px}
 .metrics{grid-template-columns:1fr 1fr;gap:15px;margin:0 16px;padding:17px 0}

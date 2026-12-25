@@ -38,11 +38,25 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements.txt playwright
           python -m playwright install --with-deps chromium
+      - name: Reproduce the committed sample with official XGBoost
+        if: github.event_name != 'schedule' && inputs.refresh != true
+        run: |
+          python -c "from xgboost import XGBRegressor"
+          python -m rally.sample
       - name: Update the event sample and fit
         if: github.event_name == 'schedule' || inputs.refresh == true
         run: |
-          python -m rally.collect
-          python -m rally.build --year "$(cat .cache/year)"
+          python -m rally.refresh
+      - name: Check incremental feeds on a push without changing the release
+        continue-on-error: true
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timezone
+          from rally.refresh import update
+          data = update(datetime.now(timezone.utc).date())
+          print({k: a['rows'][-1]['path'] for k,a in data['assets'].items()})
+          PY
       - run: python -m unittest discover -s tests -v
       - run: node tests/ui.mjs
       - run: python tests/browser_check.py

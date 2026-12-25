@@ -35,7 +35,9 @@ python -m unittest discover -s tests -v
 python -m http.server 8000 --directory site
 ```
 
-[로컬 대시보드](http://localhost:8000) · VS Code에서 `.venv`를 Python 인터프리터로 선택하세요. 인터넷이 없어도 이미 생성된 정적 파일은 열립니다. 새로 수집할 때는 무료 공개 소스에 접속할 수 있어야 합니다. 추가 시세 창만 사용자가 열 때 TradingView에 연결합니다.
+[로컬 대시보드](http://localhost:8000) · VS Code에서 `.venv`를 Python 인터프리터로 선택하세요. 인터넷이 없어도 이미 생성된 정적 파일은 열립니다. 새로 수집할 때는 무료 공개 소스에 접속할 수 있어야 합니다. 지수 시세는 각 지수 제공처에 바로 연결하고 비트코인 시세 창만 열 때 TradingView를 불러옵니다.
+
+기준 릴리스를 재현하려면 패키지 설치 후 새 시세를 수집하기 전에 `python -m rally.sample`을 실행하세요. `research/features.json`에는 모형 입력인 직전 5일·20일 수익률과 일간 변동성, 목표값인 최종 수익률, 시장 구분에 쓰는 YTD와 금리 변화만 들어 있습니다. 배포 환경에서는 공식 XGBoost도 비교에 포함합니다. 위의 표와 RESULTS.md는 Mac 최초 실행 결과입니다. 기본 푸시 검증은 이 파생 표본으로 모델을 다시 학습합니다.
 
 소유자 전용 로컬 사본은 공개 대상에서 제외됩니다.
 
@@ -52,7 +54,7 @@ python -m rally.bundle
 - `python -m pip install playwright`, `python -m playwright install chromium` 후 `python tests/browser_check.py`로 1440px, 390px, 320px 화면과 컨트롤을 검사합니다.
 - 저장소 Settings → Pages → Source에서 GitHub Actions를 선택합니다. main 푸시는 커밋된 스냅샷을 검사하고 정적 `site/`만 배포합니다. Python 서버와 유료 API는 필요 없습니다.
 - Actions → Check and deploy → Run workflow의 refresh 옵션으로 재수집할 수 있습니다. 자동 실행은 매년 12월 23~31일과 1월 1~10일 UTC 06:41입니다. 공개 저장소의 예약 실행은 장기간 비활성 시 꺼질 수 있습니다. [GitHub 일정 문서](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
-- 재학습 시 결과물만 Pages에 올립니다. 소스 브랜치의 스냅샷은 자동 커밋하지 않습니다. 오래된 스냅샷을 가진 브랜치를 푸시한 경우 refresh를 실행하세요. 수집 실패나 검사 실패 시 배포 작업은 시작되지 않습니다.
+- 예약 갱신은 `python -m rally.refresh`로 기존 시즌을 고정하고 2026년부터 해당 연말 구간만 갱신합니다. 주가지수는 Yahoo Finance를 조회하고 결측 시 FRED로 확인합니다. BTC는 Bitstamp 보관본을 사용합니다. 2027년 이후 금리 구분은 전체 자료를 다시 산출하기 전까지 빠질 수 있습니다. 재학습 시 결과물만 Pages에 올립니다. 소스 브랜치의 스냅샷은 자동 커밋하지 않습니다. 오래된 스냅샷을 가진 브랜치를 푸시한 경우 refresh를 실행하세요. 수집 실패나 검사 실패 시 배포 작업은 시작되지 않습니다.
 - 원시 데이터, 내부 산출물, 토큰과 개인 경로를 커밋하지 마세요. 공개판은 일부 시세를 숨기고 직접 계산한 수익률을 표시합니다. [Pages 설정 안내](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ## 코드 탐색

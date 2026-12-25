@@ -1,5 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id), D=window.RALLY, A=D.assets;
+// Keep the final path point identical to the unrounded label used by annual bars.
+for(const series of Object.values(A)){
+  for(const row of series.rows) if(row.ret!=null) row.path[7]=row.ret;
+}
 const names={nas:'NASDAQ',sp:'S&P 500',btc:'BITCOIN',utc:'BITCOIN'};
 const tickers={nas:'COMP',sp:'SPX',btc:'₿',utc:'₿'};
 const links={nas:'https://indexes.nasdaq.com/Index/Overview/COMP',sp:'https://www.spglobal.com/spdji/en/indices/equity/sp-500/',btc:'https://www.bitstamp.net/markets/btc/usd/',utc:'https://www.bitstamp.net/markets/btc/usd/'};
@@ -136,7 +140,7 @@ function annual(k){
   const band=metric(t('예상 범위 · 10~90%','Range · P10–P90'),f?interval(f.band):'—','band');
   return `<article class="panel asset">
     <div class="between assethead"><div class="ticker"><span class="symbol ${k}">${tickers[k]}</span><div><b>${names[k]}</b><small>${market} · ${s.n}${t('시즌',' seasons')}</small></div></div>
-    <div class="quote"><div class="flex">${r.px?.length?`<span class="price">${money(k,r.px.at(-1))}</span>`:btn('quote',k,t('시세 확인','View quote')+' ↗','textbtn')}<strong>${ret(last)}</strong></div>
+    <div class="quote"><div class="flex">${r.px?.length?`<span class="price">${money(k,r.px.at(-1))}</span>`:k==='btc'?btn('quote',k,t('시세 확인','View quote')+' ↗','textbtn'):`<a href="${links[k]}" target="_blank" rel="noopener noreferrer">${t('공식 시세','Index quote')} ↗</a>`}<strong>${ret(last)}</strong></div>
     <small>${n>=0?r.days[n]:r.days[0]} · ${t('시즌 누적 실측','Observed to date')}</small></div></div>
     <div class="metrics">${rate}${gain}${band}${metric(t('과거 상승 비율','Historical win rate'),prob(s.up/s.n))}${metric(t('역사적 평균','Historical mean'),pct(s.mean),colour(s.mean))}</div>
     <div class="assetgraph">
@@ -278,7 +282,7 @@ function lab(){
   `<p class="copy">${t('기준일 종가가 나오기 전입니다. 학습 기록은 가장 최근 완료 시즌을 예측할 당시의 값입니다.','Pending the base close. Diagnostics correspond to the latest completed historical fold.')}</p>`);
 }
 function quote(k){
-  const symbol={nas:'NASDAQ:IXIC',sp:'SP:SPX',btc:'BITSTAMP:BTCUSD'}[k];
+  const symbol='BITSTAMP:BTCUSD';
   const dlg=$('about');
   dlg.innerHTML=`<div class="between"><h2>${names[k]}</h2>${btn('close','',t('닫기','Close'),'pill')}</div>
     <p class="hint">${t('아래 시세와 일간 등락은 산타랠리 실측 수익률과 기준이 다릅니다. 시세가 지연되거나 제공되지 않을 수 있습니다.','Quotes and daily moves use a different clock from the study. Data can be delayed or unavailable.')}</p>
@@ -288,7 +292,7 @@ function quote(k){
   const widget=document.createElement('script');
   widget.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
   widget.async=true;
-  widget.textContent=JSON.stringify({symbol,width:'100%',isTransparent:true,colorTheme:'dark',locale:ko?'kr':'en'});
+  widget.textContent=JSON.stringify({symbol,width:'100%',isTransparent:false,colorTheme:'dark',locale:ko?'kr':'en'});
   dlg.querySelector('.tradingview-widget-container').appendChild(widget);
   dlg.showModal();
 }

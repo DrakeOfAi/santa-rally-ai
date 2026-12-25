@@ -22,6 +22,10 @@ def clean(a):
 
 def payload(data,year,private=False):
     series={k:seasons(data,k,year) for k in START}
+    return assemble(series,year,private)
+
+
+def assemble(series,year,private=False):
     result=dict(year=year,built=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                 private=private,corr=correlations(series),assets={})
     for key,rows in series.items():
@@ -32,13 +36,13 @@ def payload(data,year,private=False):
         day=len(current['path'])-1
         rest=None
         if 0<day<7:
-            ratios=[(s['px'][-1]/s['px'][day]-1)*100 for s in completed]
+            ratios=[((100+s['ret'])/(100+s['path'][day])-1)*100 for s in completed]
             rest=dict(mean=np.mean(ratios),median=np.median(ratios),
                       band=list(np.quantile(ratios,[.1,.9])))
         if not private:
             for s in rows:
                 if key in ('nas','sp') or s['y']>=2026:
-                    s.pop('px')
+                    s.pop('px',None)
                 s.pop('daily',None)
                 s.pop('macro',None)
                 if s!=current:
